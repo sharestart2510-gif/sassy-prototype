@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sassy（サッシー）— 察するより、翻訳しよう。</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FBF6EF;
+    --paper: #FFFFFF;
+    --ink: #4A4038;
+    --ink-soft: #8A7F72;
+    --line: #EDE3D6;
+    --beige: #F1E4D3;
+    --pink: #F3C9CB;
+    --pink-deep: #E8A6AB;
+    --mustard: #F0D9A0;
+    --mustard-deep: #DDB865;
+    --lavender: #D9CFEF;
+    --lavender-deep: #B9A6E0;
+    --sage: #C3D9BE;
+    --sage-deep: #97BE8E;
+    --sky: #C6DCE8;
+    --sky-deep: #93BBD0;
+    --accent: #E8927C;
+    --accent-deep: #D97A61;
+    --ok: #8FBF8B;
+    --warn: #E0A85C;
+    --radius-lg: 26px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 10px 30px -12px rgba(74,64,56,0.18);
+    --shadow-sm: 0 4px 14px -6px rgba(74,64,56,0.15);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Zen Maru Gothic","M PLUS Rounded 1c",system-ui,-apple-system,"Hiragino Maru Gothic ProN",sans-serif;
+    background:linear-gradient(180deg,#F6EFE4 0%, #FBF6EF 260px, #FBF6EF 100%);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+  }
+  .app{
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    background:var(--bg);
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    box-shadow: 0 0 60px rgba(0,0,0,0.06);
+    overflow-x:hidden;
+  }
+  @media (min-width:520px){
+    body{padding:24px 0;}
+    .app{min-height:calc(100vh - 48px); border-radius:32px; overflow:hidden;}
+  }
+
+  /* Header */
+  .topbar{
+    position:sticky; top:0; z-index:30;
+    display:flex; align-items:center; gap:10px;
+    padding:14px 18px;
+    background:rgba(251,246,239,0.9);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .back-btn{
+    width:34px;height:34px;border-radius:50%;
+    border:none;background:var(--paper);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow-sm); cursor:pointer;
+    color:var(--ink); font-size:16px; flex:0 0 auto;
+  }
+  .topbar .back-btn.hide{visibility:hidden;}
+  .topbar .brand{
+    display:flex; align-items:baseline; gap:6px; flex:1;
+  }
+  .topbar .brand .logo{font-weight:900; font-size:19px; letter-spacing:0.5px;}
+  .topbar .brand .logo span{color:var(--accent-deep);}
+  .topbar .screen-title{font-size:14px; font-weight:700; color:var(--ink-soft);}
+
+  main{flex:1; padding-bottom:96px;}
+  .screen{display:none; animation:fadeSlide .32s ease;}
+  .screen.active{display:block;}
+  @keyframes fadeSlide{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  /* ===== HOME ===== */
+  .hero{
+    padding:34px 22px 22px;
+    text-align:center;
+  }
+  .hero .badge{
+    display:inline-block; padding:6px 14px; border-radius:99px;
+    background:var(--paper); font-size:12px; font-weight:700;
+    color:var(--accent-deep); box-shadow:var(--shadow-sm); margin-bottom:16px;
+    letter-spacing:.03em;
+  }
+  .hero h1{
+    font-size:28px; line-height:1.45; font-weight:900; margin:0 0 12px;
+  }
+  .hero h1 .accent{
+    color:var(--accent-deep);
+    position:relative;
+  }
+  .hero p.sub{
+    font-size:14px; color:var(--ink-soft); line-height:1.7; margin:0 auto 8px;
+    max-width:320px;
+  }
+  .hero .mascot{ font-size:52px; margin:6px 0 10px; }
+
+  .menu-list{ padding:6px 18px 18px; display:flex; flex-direction:column; gap:14px; }
+  .menu-card{
+    display:flex; align-items:center; gap:14px;
+    background:var(--paper); border-radius:var(--radius-lg);
+    padding:18px; box-shadow:var(--shadow); cursor:pointer;
+    border:1px solid rgba(0,0,0,0.02);
+    text-align:left; width:100%;
+    transition:transform .15s ease, box-shadow .15s ease;
+    position:relative; overflow:hidden;
+  }
+  .menu-card:active{ transform:scale(0.98); }
+  .menu-card .icon-wrap{
+    width:56px;height:56px;border-radius:18px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px; flex:0 0 auto;
+  }
+  .menu-card.c1 .icon-wrap{background:var(--pink);}
+  .menu-card.c2 .icon-wrap{background:var(--sky);}
+  .menu-card.c3 .icon-wrap{background:var(--sage);}
+  .menu-card.c4 .icon-wrap{background:var(--mustard);}
+  .menu-card .txt{flex:1;}
+  .menu-card .tag{
+    font-size:10.5px; font-weight:700; color:var(--accent-deep);
+    background:#FBEFE9; display:inline-block; padding:2px 8px; border-radius:8px; margin-bottom:5px;
+  }
+  .menu-card h3{margin:0 0 3px; font-size:16px; font-weight:800;}
+  .menu-card p{margin:0; font-size:12.5px; color:var(--ink-soft); line-height:1.5;}
+  .menu-card .arrow{font-size:18px; color:var(--ink-soft); flex:0 0 auto;}
+
+  .home-footnote{
+    text-align:center; font-size:11.5px; color:var(--ink-soft);
+    padding:10px 30px 20px; line-height:1.7;
+  }
+
+  /* ===== SECTION SHARED ===== */
+  .section-intro{ padding:20px 20px 8px; }
+  .section-intro h2{ font-size:20px; font-weight:900; margin:0 0 6px; }
+  .section-intro p{ font-size:13px; color:var(--ink-soft); margin:0; line-height:1.6; }
+
+  .card{
+    background:var(--paper); border-radius:var(--radius-lg);
+    box-shadow:var(--shadow); padding:20px; margin:14px 18px;
+  }
+
+  /* ===== QUIZ ===== */
+  .quiz-progress-wrap{ padding:16px 20px 4px; }
+  .quiz-progress-bar{
+    height:8px; border-radius:99px; background:var(--line); overflow:hidden;
+  }
+  .quiz-progress-fill{
+    height:100%; border-radius:99px;
+    background:linear-gradient(90deg, var(--pink-deep), var(--accent));
+    width:10%; transition:width .35s ease;
+  }
+  .quiz-progress-label{
+    display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-soft);
+    margin-top:6px; font-weight:700;
+  }
+  .quiz-q{
+    margin:16px 18px; background:var(--paper); border-radius:var(--radius-lg);
+    padding:26px 20px; box-shadow:var(--shadow); min-height:280px;
+    display:flex; flex-direction:column;
+  }
+  .quiz-q .qnum{
+    font-size:12px; font-weight:800; color:var(--accent-deep); margin-bottom:10px;
+  }
+  .quiz-q .qtext{ font-size:17px; font-weight:800; line-height:1.6; margin-bottom:20px; }
+  .quiz-options{ display:flex; flex-direction:column; gap:10px; }
+  .quiz-option{
+    text-align:left; padding:14px 16px; border-radius:var(--radius-md);
+    border:1.5px solid var(--line); background:#FEFCFA;
+    font-family:inherit; font-size:13.5px; color:var(--ink); cursor:pointer;
+    line-height:1.5; transition:all .15s ease;
+  }
+  .quiz-option:hover{ border-color:var(--accent); background:#FFF6F1; }
+  .quiz-option:active{ transform:scale(0.98); }
+  .quiz-option.selected{
+    border-color:var(--accent-deep); background:#FFEFE7;
+    box-shadow:0 0 0 1px var(--accent-deep) inset;
+  }
+  .quiz-nav{ display:flex; justify-content:space-between; margin:6px 20px 20px; }
+
+  /* ===== BUTTONS ===== */
+  .btn{
+    border:none; cursor:pointer; font-family:inherit; font-weight:800;
+    border-radius:99px; padding:14px 22px; font-size:14.5px;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active{ transform:scale(0.96); }
+  .btn-primary{ background:linear-gradient(135deg, var(--accent), var(--pink-deep)); color:#fff; box-shadow:0 8px 18px -8px rgba(217,122,97,0.6); }
+  .btn-block{ width:100%; }
+  .btn-ghost{ background:var(--paper); color:var(--ink); box-shadow:var(--shadow-sm); }
+  .btn-outline{ background:transparent; color:var(--accent-deep); border:1.5px solid var(--accent); }
+  .btn-sm{ padding:9px 16px; font-size:12.5px; }
+  .btn[disabled]{ opacity:0.4; pointer-events:none; }
+
+  /* ===== RESULT CARD ===== */
+  .result-hero{
+    margin:14px 18px; border-radius:28px; padding:30px 22px 26px;
+    text-align:center; position:relative; overflow:hidden;
+    box-shadow:var(--shadow); color:#4A4038;
+  }
+  .result-hero .rh-badge{
+    display:inline-block; background:rgba(255,255,255,0.55); padding:5px 14px;
+    border-radius:99px; font-size:11.5px; font-weight:800; margin-bottom:14px;
+  }
+  .result-hero .rh-emoji{ font-size:64px; margin-bottom:6px; filter:drop-shadow(0 6px 10px rgba(0,0,0,0.08)); }
+  .result-hero h2{ font-size:23px; font-weight:900; margin:0 0 8px; line-height:1.4; }
+  .result-hero .rh-catch{ font-size:13.5px; font-weight:700; opacity:0.85; margin:0; }
+  .result-hero::before{
+    content:""; position:absolute; width:220px; height:220px; border-radius:50%;
+    background:rgba(255,255,255,0.25); top:-90px; right:-70px;
+  }
+  .result-hero::after{
+    content:""; position:absolute; width:140px; height:140px; border-radius:50%;
+    background:rgba(255,255,255,0.18); bottom:-60px; left:-40px;
+  }
+
+  .result-block{ margin:14px 18px; }
+  .result-block h4{
+    font-size:13px; font-weight:800; color:var(--ink-soft); margin:0 0 10px;
+    display:flex; align-items:center; gap:6px; text-transform:uppercase; letter-spacing:.04em;
+  }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    background:var(--beige); padding:7px 13px; border-radius:99px;
+    font-size:12.5px; font-weight:700; color:var(--ink);
+  }
+  .list-card{
+    background:var(--paper); border-radius:var(--radius-md); box-shadow:var(--shadow-sm);
+    padding:16px 18px;
+  }
+  .list-card ul{ margin:0; padding-left:0; list-style:none; display:flex; flex-direction:column; gap:10px; }
+  .list-card li{ font-size:13px; line-height:1.6; display:flex; gap:8px; }
+  .list-card li::before{ content:"◦"; color:var(--accent-deep); font-weight:900; }
+
+  .bar-chart{ display:flex; flex-direction:column; gap:10px; }
+  .bar-row{ display:flex; align-items:center; gap:10px; }
+  .bar-row .bar-label{ width:96px; font-size:11.5px; font-weight:700; color:var(--ink-soft); flex:0 0 auto; }
+  .bar-track{ flex:1; height:10px; background:var(--line); border-radius:99px; overflow:hidden; }
+  .bar-fill{ height:100%; border-radius:99px; transition:width .6s ease; }
+  .bar-val{ width:28px; font-size:11px; font-weight:800; text-align:right; color:var(--ink-soft); }
+
+  .match-row{ display:flex; gap:10px; }
+  .match-box{
+    flex:1; background:var(--paper); border-radius:var(--radius-md); padding:14px;
+    box-shadow:var(--shadow-sm); text-align:center;
+  }
+  .match-box .mlabel{ font-size:10.5px; font-weight:800; color:var(--ink-soft); margin-bottom:6px; }
+  .match-box .mname{ font-size:13px; font-weight:800; }
+  .match-box.good{ border-bottom:3px solid var(--ok); }
+  .match-box.bad{ border-bottom:3px solid var(--warn); }
+
+  .share-row{ display:flex; gap:10px; margin:18px 18px 6px; }
+  .result-actions{ display:flex; gap:10px; margin:6px 18px 30px; }
+
+  .toast{
+    position:fixed; left:50%; bottom:110px; transform:translate(-50%, 20px);
+    background:#3A322B; color:#fff; padding:11px 20px; border-radius:99px;
+    font-size:13px; font-weight:700; box-shadow:0 10px 24px rgba(0,0,0,0.25);
+    opacity:0; pointer-events:none; transition:all .25s ease; z-index:200;
+    white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  /* ===== TRANSLATE ===== */
+  .translate-wrap{ padding:6px 18px 20px; }
+  .example-chips{ display:flex; gap:8px; overflow-x:auto; padding:4px 2px 14px; scrollbar-width:none; }
+  .example-chips::-webkit-scrollbar{display:none;}
+  .example-chip{
+    flex:0 0 auto; background:var(--paper); border:1px solid var(--line); border-radius:99px;
+    padding:8px 14px; font-size:12px; font-weight:700; color:var(--ink-soft); cursor:pointer;
+    white-space:nowrap;
+  }
+  .example-chip:active{ background:var(--beige); }
+  .textarea-card{
+    background:var(--paper); border-radius:var(--radius-lg); box-shadow:var(--shadow);
+    padding:16px; position:relative;
+  }
+  .textarea-card .label{ font-size:12px; font-weight:800; color:var(--ink-soft); margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+  textarea#userInput{
+    width:100%; border:none; resize:none; outline:none; font-family:inherit;
+    font-size:15px; line-height:1.7; min-height:88px; color:var(--ink); background:transparent;
+  }
+  .char-count{ text-align:right; font-size:11px; color:var(--ink-soft); margin-top:4px; }
+  .translate-cta{ margin:16px 0 6px; }
+
+  .loading-wrap{ display:none; align-items:center; justify-content:center; gap:8px; padding:34px 0; }
+  .loading-wrap.show{ display:flex; }
+  .dot{ width:9px; height:9px; border-radius:50%; background:var(--accent); animation:bounce 1.1s infinite ease-in-out; }
+  .dot:nth-child(2){ animation-delay:.15s; } .dot:nth-child(3){ animation-delay:.3s; }
+  @keyframes bounce{ 0%,80%,100%{ transform:translateY(0); opacity:.5;} 40%{ transform:translateY(-8px); opacity:1;} }
+
+  .translate-result{ display:none; margin-top:18px; }
+  .translate-result.show{ display:block; animation:fadeSlide .35s ease; }
+  .tone-tabs{ display:flex; gap:8px; margin-bottom:12px; }
+  .tone-tab{
+    flex:1; padding:9px 4px; text-align:center; border-radius:99px; border:1.5px solid var(--line);
+    background:var(--paper); font-size:12px; font-weight:800; color:var(--ink-soft); cursor:pointer;
+  }
+  .tone-tab.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
+  .translate-output-card{
+    background:linear-gradient(135deg,#FFF7F1,#FFF1E6);
+    border-radius:var(--radius-lg); padding:20px; box-shadow:var(--shadow);
+    border:1px solid #FFE4D3;
+  }
+  .translate-output-card .out-label{ font-size:11px; font-weight:800; color:var(--accent-deep); margin-bottom:8px; }
+  .translate-output-card .out-text{ font-size:16px; line-height:1.75; font-weight:600; color:var(--ink); min-height:48px; }
+  .translate-output-actions{ display:flex; gap:10px; margin-top:16px; }
+
+  /* ===== NAVI ===== */
+  .relation-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:6px 18px 4px; }
+  .relation-btn{
+    background:var(--paper); border:1.5px solid var(--line); border-radius:var(--radius-md);
+    padding:14px 6px; text-align:center; cursor:pointer; transition:all .15s ease;
+  }
+  .relation-btn .remoji{ font-size:24px; display:block; margin-bottom:6px; }
+  .relation-btn .rlabel{ font-size:12px; font-weight:800; }
+  .relation-btn.active{ border-color:var(--accent-deep); background:#FFF1E6; box-shadow:var(--shadow-sm); }
+
+  .gauge-wrap{ margin:20px 18px 4px; background:var(--paper); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:18px 20px; }
+  .gauge-title{ font-size:12px; font-weight:800; color:var(--ink-soft); margin-bottom:10px; }
+  .gauge-track{ height:12px; border-radius:99px; background:linear-gradient(90deg,#DCEBD8,#F0E6C9,#F3D3D3,#E9C7DE); position:relative; }
+  .gauge-marker{
+    position:absolute; top:50%; width:22px; height:22px; border-radius:50%; background:#fff;
+    border:3px solid var(--accent-deep); transform:translate(-50%,-50%); transition:left .4s ease;
+    box-shadow:0 3px 8px rgba(0,0,0,0.2);
+  }
+  .gauge-labels{ display:flex; justify-content:space-between; font-size:10px; color:var(--ink-soft); margin-top:8px; font-weight:700; }
+  .navi-tip{ font-size:13px; margin-top:12px; padding:12px 14px; background:var(--beige); border-radius:var(--radius-sm); line-height:1.6; font-weight:600; }
+
+  .navi-lists{ padding:8px 18px 30px; display:flex; flex-direction:column; gap:14px; }
+  .navi-list-card{ background:var(--paper); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:18px 20px; }
+  .navi-list-card .nl-head{ display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .navi-list-card .nl-head .dot2{ width:10px; height:10px; border-radius:50%; }
+  .navi-list-card.ok .dot2{ background:var(--ok); }
+  .navi-list-card.warn .dot2{ background:var(--warn); }
+  .navi-list-card .nl-head span{ font-size:13.5px; font-weight:800; }
+  .navi-list-card ul{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; }
+  .navi-list-card li{ font-size:13.5px; line-height:1.6; padding:10px 12px; border-radius:12px; background:#FBF8F3; }
+  .navi-list-card.warn li{ background:#FFF8ED; }
+  .navi-placeholder{ text-align:center; padding:50px 30px; color:var(--ink-soft); font-size:13.5px; line-height:1.8; }
+  .navi-placeholder .ph-emoji{ font-size:40px; display:block; margin-bottom:10px; }
+
+  /* ===== DIARY (モヤモヤ日記) ===== */
+  .insight-card{
+    margin:14px 18px; border-radius:var(--radius-lg); padding:18px 20px;
+    background:linear-gradient(135deg,#FFF3E9,#FFE9DC); border:1px solid #FFDEC9;
+    box-shadow:var(--shadow-sm);
+  }
+  .insight-card .ins-label{ font-size:11px; font-weight:800; color:var(--accent-deep); margin-bottom:6px; }
+  .insight-card .ins-text{ font-size:13.5px; line-height:1.7; font-weight:600; color:var(--ink); margin:0 0 10px; }
+
+  .stat-row{ display:flex; gap:10px; margin:14px 18px; }
+  .stat-box{ flex:1; background:var(--paper); border-radius:var(--radius-md); box-shadow:var(--shadow-sm); padding:14px 6px; text-align:center; }
+  .stat-box .sval{ font-size:20px; font-weight:900; color:var(--accent-deep); }
+  .stat-box .slabel{ font-size:10px; font-weight:700; color:var(--ink-soft); margin-top:4px; }
+
+  .diary-list-wrap{ padding:6px 18px 110px; }
+  .diary-list-head h4{ font-size:13px; font-weight:800; color:var(--ink-soft); margin:10px 0; }
+  .diary-entry-card{
+    background:var(--paper); border-radius:var(--radius-md); box-shadow:var(--shadow-sm);
+    padding:14px 16px; margin-bottom:12px; cursor:pointer; transition:transform .12s ease;
+  }
+  .diary-entry-card:active{ transform:scale(0.98); }
+  .diary-entry-card .de-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:6px; }
+  .diary-entry-card .de-tag{ font-size:11.5px; font-weight:800; color:var(--ink-soft); line-height:1.5; }
+  .diary-entry-card .de-date{ font-size:10.5px; color:var(--ink-soft); flex:0 0 auto; }
+  .diary-entry-card .de-text{ font-size:13px; line-height:1.6; color:var(--ink); }
+  .diary-entry-card .de-bottom{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .diary-entry-card .de-badge{ font-size:10.5px; font-weight:800; padding:3px 9px; border-radius:99px; }
+  .diary-entry-card .de-badge.said{ background:#E7F3E5; color:#5FA25A; }
+  .diary-entry-card .de-badge.unsaid{ background:#FDEEE3; color:var(--warn); }
+  .diary-entry-card .de-badge.mood{ background:var(--beige); color:var(--ink); }
+
+  .diary-form-wrap{ padding:6px 0 100px; }
+  .form-block{ margin:0 18px 20px; }
+  .form-label{ font-size:12.5px; font-weight:800; color:var(--ink-soft); margin-bottom:8px; }
+  .form-block textarea{
+    width:100%; border:1.5px solid var(--line); border-radius:var(--radius-md);
+    padding:12px 14px; font-family:inherit; font-size:14px; line-height:1.6; resize:none;
+    min-height:72px; background:var(--paper); color:var(--ink); outline:none;
+  }
+  .form-block textarea:focus{ border-color:var(--accent); }
+
+  .choice-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .choice-btn{
+    display:flex; align-items:center; gap:8px; text-align:left;
+    background:var(--paper); border:1.5px solid var(--line); border-radius:var(--radius-md);
+    padding:12px 10px; cursor:pointer; transition:all .15s ease; font-family:inherit;
+  }
+  .choice-btn .cemoji{ font-size:18px; flex:0 0 auto; }
+  .choice-btn .clabel{ font-size:12px; font-weight:800; line-height:1.35; flex:1; color:var(--ink); }
+  .choice-btn.active{ border-color:var(--accent-deep); background:#FFF1E6; box-shadow:var(--shadow-sm); }
+
+  .intensity-row{ display:flex; gap:8px; }
+  .intensity-btn{
+    flex:1; aspect-ratio:1; border-radius:16px; border:1.5px solid var(--line); background:var(--paper);
+    font-size:19px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:all .15s ease; opacity:.4;
+  }
+  .intensity-btn.active{ opacity:1; border-color:var(--accent-deep); background:#FFF1E6; }
+
+  .fab{
+    position:absolute; right:18px; bottom:90px; width:56px; height:56px; border-radius:50%;
+    border:none; background:linear-gradient(135deg, var(--accent), var(--pink-deep)); color:#fff;
+    font-size:26px; line-height:1; box-shadow:0 10px 22px -6px rgba(217,122,97,0.55); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; z-index:90;
+  }
+  .fab:active{ transform:scale(0.94); }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav{
+    position:fixed; left:50%; bottom:0; transform:translateX(-50%);
+    width:100%; max-width:480px; background:rgba(255,255,255,0.92); backdrop-filter:blur(10px);
+    border-top:1px solid var(--line); display:flex; padding:8px 10px calc(10px + env(safe-area-inset-bottom));
+    z-index:100;
+  }
+  @media (min-width:520px){ .bottom-nav{ position:absolute; } }
+  .nav-btn{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    background:none; border:none; font-family:inherit; cursor:pointer; padding:6px 1px;
+    color:var(--ink-soft); border-radius:14px; min-width:0;
+  }
+  .nav-btn .nicon{ font-size:17px; }
+  .nav-btn .nlabel{ font-size:9.5px; font-weight:800; white-space:nowrap; }
+  .nav-btn.active{ color:var(--accent-deep); background:#FFF1E6; }
+
+  ::selection{ background:var(--pink); }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <div class="topbar">
+    <button class="back-btn hide" id="backBtn" aria-label="戻る">←</button>
+    <div class="brand">
+      <span class="logo">Sass<span>y</span></span>
+      <span class="screen-title" id="screenTitle"></span>
+    </div>
+  </div>
+
+  <main id="mainArea">
+
+    <!-- ===================== HOME ===================== -->
+    <section class="screen active" id="screen-home">
+      <div class="hero">
+        <div class="badge">人間関係の翻訳アプリ</div>
+        <div class="mascot">💬✨</div>
+        <h1>察するより、<br><span class="accent">翻訳しよう。</span></h1>
+        <p class="sub">本音と建前のズレ、距離感の正解が分からないモヤモヤ。Sassyがそっと翻訳して、関係をラクにする。</p>
+      </div>
+
+      <div class="menu-list">
+        <button class="menu-card c1" onclick="goTo('quiz')">
+          <div class="icon-wrap">🎯</div>
+          <div class="txt">
+            <div class="tag">1分診断</div>
+            <h3>人間関係タイプ診断</h3>
+            <p>10問であなたの"あるある"人間関係タイプが分かる</p>
+          </div>
+          <div class="arrow">›</div>
+        </button>
+
+        <button class="menu-card c2" onclick="goTo('translate')">
+          <div class="icon-wrap">🌐</div>
+          <div class="txt">
+            <div class="tag">本音→建前</div>
+            <h3>言いにくいこと翻訳</h3>
+            <p>キツい本音を、角が立たない言い方に変換</p>
+          </div>
+          <div class="arrow">›</div>
+        </button>
+
+        <button class="menu-card c3" onclick="goTo('navi')">
+          <div class="icon-wrap">🧭</div>
+          <div class="txt">
+            <div class="tag">聞いていい?診断</div>
+            <h3>距離感ナビ</h3>
+            <p>関係性ごとに「聞いていいこと」の目安がわかる</p>
+          </div>
+          <div class="arrow">›</div>
+        </button>
+
+        <button class="menu-card c4" onclick="goTo('diary')">
+          <div class="icon-wrap">📔</div>
+          <div class="txt">
+            <div class="tag">記録して気づく</div>
+            <h3>モヤモヤ日記</h3>
+            <p>言えなかったことを記録して、自分のパターンに気づく</p>
+          </div>
+          <div class="arrow">›</div>
+        </button>
+      </div>
+
+      <p class="home-footnote">※本アプリの診断・翻訳結果はすべてエンタメ目的のダミーロジックです。<br>実際のAIによる解析は行っていません。</p>
+    </section>
+
+    <!-- ===================== QUIZ ===================== -->
+    <section class="screen" id="screen-quiz">
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
+        <div class="quiz-progress-label"><span id="quizProgressText">Q1 / 10</span><span>あと少し！</span></div>
+      </div>
+      <div class="quiz-q" id="quizQCard">
+        <div class="qnum" id="quizQNum">Question 1</div>
+        <div class="qtext" id="quizQText"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn btn-ghost btn-sm" id="quizPrevBtn" onclick="quizPrev()">← 前の質問</button>
+        <button class="btn btn-outline btn-sm" onclick="goTo('home')">やめる</button>
+      </div>
+    </section>
+
+    <!-- ===================== QUIZ RESULT ===================== -->
+    <section class="screen" id="screen-result">
+      <div class="result-hero" id="resultHero">
+        <div class="rh-badge" id="resultBadge">あなたのタイプは…</div>
+        <div class="rh-emoji" id="resultEmoji">🥺</div>
+        <h2 id="resultName">察してほしい系</h2>
+        <p class="rh-catch" id="resultCatch">"言わなくても、わかってよ"</p>
+      </div>
+
+      <div class="result-block">
+        <h4>🔎 こんな"あるある"ない？</h4>
+        <div class="list-card"><ul id="resultAlarms"></ul></div>
+      </div>
+
+      <div class="result-block">
+        <h4>💡 タイプの特徴</h4>
+        <div class="list-card">
+          <p id="resultDesc" style="margin:0 0 12px; font-size:13.5px; line-height:1.7;"></p>
+          <div class="chip-row" id="resultTags"></div>
+        </div>
+      </div>
+
+      <div class="result-block">
+        <h4>📊 5タイプ診断スコア</h4>
+        <div class="list-card"><div class="bar-chart" id="resultBars"></div></div>
+      </div>
+
+      <div class="result-block">
+        <h4>🤝 相性の傾向</h4>
+        <div class="match-row">
+          <div class="match-box good">
+            <div class="mlabel">相性◎</div>
+            <div class="mname" id="resultMatchGood">-</div>
+          </div>
+          <div class="match-box bad">
+            <div class="mlabel">ちょっと衝突注意</div>
+            <div class="mname" id="resultMatchBad">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="share-row">
+        <button class="btn btn-primary btn-block" onclick="shareResult()">📤 結果をシェアする</button>
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-ghost btn-block" onclick="startQuiz()">🔁 もう一度診断</button>
+        <button class="btn btn-outline btn-block" onclick="goTo('home')">ホームへ</button>
+      </div>
+    </section>
+
+    <!-- ===================== TRANSLATE ===================== -->
+    <section class="screen" id="screen-translate">
+      <div class="section-intro">
+        <h2>🌐 言いにくいこと翻訳</h2>
+        <p>本音（キツめの言い方）を入力すると、角が立たない言い回しに翻訳します。</p>
+      </div>
+
+      <div class="translate-wrap">
+        <div class="example-chips" id="exampleChips"></div>
+
+        <div class="textarea-card">
+          <div class="label">✏️ 本音を入力（キツめでOK）</div>
+          <textarea id="userInput" maxlength="80" placeholder="例）あの言い方ムカつくんだけど" oninput="onInputChange()"></textarea>
+          <div class="char-count"><span id="charCount">0</span> / 80</div>
+        </div>
+
+        <div class="translate-cta">
+          <button class="btn btn-primary btn-block" id="translateBtn" onclick="runTranslate()" disabled>✨ やさしく翻訳する</button>
+        </div>
+
+        <div class="loading-wrap" id="loadingWrap">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+
+        <div class="translate-result" id="translateResult">
+          <div class="tone-tabs">
+            <button class="tone-tab active" data-tone="soft" onclick="switchTone('soft')">やわらかめ</button>
+            <button class="tone-tab" data-tone="normal" onclick="switchTone('normal')">標準</button>
+            <button class="tone-tab" data-tone="direct" onclick="switchTone('direct')">ちょっと直球</button>
+          </div>
+          <div class="translate-output-card">
+            <div class="out-label">💬 翻訳結果</div>
+            <div class="out-text" id="outText"></div>
+          </div>
+          <div class="translate-output-actions">
+            <button class="btn btn-ghost btn-block btn-sm" onclick="copyOutput()">📋 コピーする</button>
+            <button class="btn btn-outline btn-block btn-sm" onclick="sendToDiaryFromTranslate()">📔 日記に記録</button>
+          </div>
+          <div class="translate-output-actions" style="margin-top:10px;">
+            <button class="btn btn-ghost btn-block btn-sm" onclick="resetTranslate()">🔁 別の本音を翻訳</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== NAVI ===================== -->
+    <section class="screen" id="screen-navi">
+      <div class="section-intro">
+        <h2>🧭 距離感ナビ</h2>
+        <p>相手との関係性を選ぶと、「聞いていいこと」の目安が分かります。</p>
+      </div>
+
+      <div class="relation-grid" id="relationGrid"></div>
+
+      <div id="naviContent">
+        <div class="navi-placeholder">
+          <span class="ph-emoji">👆</span>
+          上から相手との関係性を選んでね
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DIARY（モヤモヤ日記） ===================== -->
+    <section class="screen" id="screen-diary">
+      <div class="section-intro">
+        <h2>📔 モヤモヤ日記</h2>
+        <p>言えなかったことを記録すると、自分のパターンが見えてきます。</p>
+      </div>
+
+      <div id="diaryInsight"></div>
+      <div id="diaryStats"></div>
+      <div id="diaryChartWrap"></div>
+
+      <div class="diary-list-wrap">
+        <div class="diary-list-head"><h4>🗒️ これまでの記録</h4></div>
+        <div id="diaryList"></div>
+      </div>
+
+      <button class="fab" onclick="openDiaryForm()" aria-label="モヤモヤを記録する">＋</button>
+    </section>
+
+    <!-- ===================== DIARY FORM ===================== -->
+    <section class="screen" id="screen-diary-form">
+      <div class="section-intro">
+        <h2>✏️ 今日のモヤモヤを記録</h2>
+        <p>小さなことでも大丈夫。書き出すだけで気持ちが整理されます。</p>
+      </div>
+
+      <div class="diary-form-wrap">
+        <div class="form-block">
+          <div class="form-label">誰との出来事？</div>
+          <div class="choice-grid" id="diaryRelationGrid"></div>
+        </div>
+
+        <div class="form-block">
+          <div class="form-label">どんなモヤモヤ？</div>
+          <div class="choice-grid" id="diaryCategoryGrid"></div>
+        </div>
+
+        <div class="form-block">
+          <div class="form-label">何があった？</div>
+          <textarea id="diarySituation" maxlength="120" placeholder="例）会議で意見を否定されたけど、その場では何も言えなかった"></textarea>
+        </div>
+
+        <div class="form-block">
+          <div class="form-label">本当はなんて言いたかった？（任意）</div>
+          <textarea id="diaryWanted" maxlength="120" placeholder="例）その言い方はちょっと傷つくから、他の言い方にしてほしい"></textarea>
+        </div>
+
+        <div class="form-block">
+          <div class="form-label">もやもや度</div>
+          <div class="intensity-row" id="intensityRow"></div>
+        </div>
+
+        <div class="form-block">
+          <div class="form-label">結局、言えた？</div>
+          <div class="tone-tabs" id="saidToggle">
+            <button type="button" class="tone-tab" data-said="1" onclick="setSaid(true)">言えた</button>
+            <button type="button" class="tone-tab active" data-said="0" onclick="setSaid(false)">言えなかった</button>
+          </div>
+        </div>
+
+        <div class="form-block" style="margin-bottom:0;">
+          <button class="btn btn-primary btn-block" onclick="saveDiaryEntry()">🌥️ 記録する</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DIARY DETAIL ===================== -->
+    <section class="screen" id="screen-diary-detail">
+      <div class="section-intro">
+        <h2 id="diaryDetailTitle">記録の詳細</h2>
+      </div>
+      <div id="diaryDetailBody"></div>
+      <div class="result-actions">
+        <button class="btn btn-outline btn-block" onclick="deleteDiaryEntry()">🗑️ 削除する</button>
+        <button class="btn btn-ghost btn-block" onclick="goTo('diary')">閉じる</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="bottom-nav" id="bottomNav">
+    <button class="nav-btn active" data-screen="home" onclick="goTo('home')"><span class="nicon">🏠</span><span class="nlabel">ホーム</span></button>
+    <button class="nav-btn" data-screen="quiz" onclick="goTo('quiz')"><span class="nicon">🎯</span><span class="nlabel">診断</span></button>
+    <button class="nav-btn" data-screen="translate" onclick="goTo('translate')"><span class="nicon">🌐</span><span class="nlabel">翻訳</span></button>
+    <button class="nav-btn" data-screen="navi" onclick="goTo('navi')"><span class="nicon">🧭</span><span class="nlabel">距離感</span></button>
+    <button class="nav-btn" data-screen="diary" onclick="goTo('diary')"><span class="nicon">📔</span><span class="nlabel">日記</span></button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* =========================================================
+   共通ナビゲーション
+========================================================= */
+const SCREEN_TITLES = { home:'', quiz:'タイプ診断', result:'診断結果', translate:'言いにくいこと翻訳', navi:'距離感ナビ', diary:'モヤモヤ日記', 'diary-form':'モヤモヤを記録', 'diary-detail':'記録の詳細' };
+const NAV_MAP = { home:'home', quiz:'quiz', result:'quiz', translate:'translate', navi:'navi', diary:'diary', 'diary-form':'diary', 'diary-detail':'diary' };
+let currentScreen = 'home';
+
+function goTo(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+screen).classList.add('active');
+  currentScreen = screen;
+  document.getElementById('screenTitle').textContent = SCREEN_TITLES[screen] || '';
+  document.getElementById('backBtn').classList.toggle('hide', screen==='home');
+
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.screen === NAV_MAP[screen]);
+  });
+
+  if(screen === 'quiz' && quizAnswers.every(a=>a===null)){ startQuiz(); }
+  if(screen === 'diary'){ renderDiaryScreen(); }
+  document.getElementById('mainArea').scrollTop = 0;
+  window.scrollTo(0,0);
+}
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  if(currentScreen === 'result'){ goTo('quiz'); startQuiz(); return; }
+  if(currentScreen === 'diary-form' || currentScreen === 'diary-detail'){ goTo('diary'); return; }
+  goTo('home');
+});
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+/* =========================================================
+   1. 人間関係タイプ診断
+========================================================= */
+const TYPES = [
+  {
+    key:'sassite', emoji:'🥺', color1:'#F6D8DA', color2:'#F3C9CB', bar:'#E8A6AB',
+    name:'察してほしい系', catch:'"言わなくても、わかってよ…"',
+    desc:'気持ちを言葉にするのが照れくさくて、つい「察してくれるはず」に期待しがち。相手への信頼が深い証拠だけど、伝わらないとモヤモヤが溜まりやすいタイプ。',
+    alarms:['「別に…」と言いながら本当は怒っている','既読スルーで気持ちを伝えようとする','「なんで気づいてくれないの」とがっかりする','記念日を覚えているか無言でテストしがち'],
+    tags:['#共感力高め','#愛情表現が控えめ','#察してちゃん','#実は繊細'],
+    matchGood:'本音出せない系', matchBad:'距離感バグ系'
+  },
+  {
+    key:'kimetsuke', emoji:'🤨', color1:'#F6E9C9', color2:'#F0D9A0', bar:'#DDB865',
+    name:'決めつけ系', catch:'"どうせそう思ってるんでしょ？"',
+    desc:'直感が鋭く判断が早い一方、確認する前に「きっとこう」と結論を出しがち。行動力はピカイチだけど、思い込みで相手を誤解してしまうことも。',
+    alarms:['「どうせ〇〇でしょ」が口ぐせ','LINEの返信が遅いと"嫌われた"と確信する','相手の話を最後まで聞かず答えを決めがち','過去の一回の失敗でレッテルを貼りがち'],
+    tags:['#判断力抜群','#思い込み激しめ','#白黒つけたい','#実は寂しがり屋'],
+    matchGood:'言動不一致系', matchBad:'本音出せない系'
+  },
+  {
+    key:'kyorikan', emoji:'🌀', color1:'#E2DAF3', color2:'#D9CFEF', bar:'#B9A6E0',
+    name:'距離感バグ系', catch:'"仲良くなりたいだけなのに…"',
+    desc:'人懐っこくて誰とでもすぐ打ち解けられる反面、相手との距離の詰め方に迷いがち。近づきすぎたり、逆に遠慮しすぎたりを行ったり来たり。',
+    alarms:['出会って1日でタメ口になることがある','逆に何年たっても敬語が抜けない','急に連絡を増やして相手を驚かせる','"重い"と言われたことがある'],
+    tags:['#フットワーク軽い','#人懐っこい','#距離感迷子','#愛情表現ストレート'],
+    matchGood:'決めつけ系', matchBad:'本音出せない系'
+  },
+  {
+    key:'honne', emoji:'😶', color1:'#DCEBD8', color2:'#C3D9BE', bar:'#97BE8E',
+    name:'本音出せない系', catch:'"本当はイヤなんだけど、まあいっか"',
+    desc:'空気を読む力が高く、その場の調和を大事にできる人。ただしその優しさゆえに自分の本音を後回しにしがちで、気づけばストレスが溜まっていることも。',
+    alarms:['誘いを断れずスケジュールがパンパン','「大丈夫」が本当は大丈夫じゃない合図','あとから一人で愚痴って発散する','本音を言うタイミングを逃し続ける'],
+    tags:['#協調性の塊','#気配り上手','#我慢強い','#実はキャパオーバー気味'],
+    matchGood:'察してほしい系', matchBad:'決めつけ系'
+  },
+  {
+    key:'gendo', emoji:'🎭', color1:'#D6E7EE', color2:'#C6DCE8', bar:'#93BBD0',
+    name:'言動不一致系', catch:'"やるって言ったのに、やってない"',
+    desc:'その場のノリと勢いを大事にできるムードメーカー。ただし勢いで約束したことが実行に移せず、周りから「話が違う」と思われてしまうことがある。',
+    alarms:['「今度ご飯行こうね」が社交辞令になりがち','「絶対連絡する」と言って連絡しない','怒っていないと言いつつ態度に出る','締切ギリギリまで動かない'],
+    tags:['#ノリが良い','#その場しのぎ気味','#憎めないキャラ','#悪気はゼロ'],
+    matchGood:'距離感バグ系', matchBad:'察してほしい系'
+  }
+];
+
+const QUESTIONS = [
+  { q:'友達がここ最近ちょっと元気なさそう。あなたはどうする？', opts:[
+    '何も言わずそっとしておく。気づいてくれたら嬉しいけど…',
+    '「絶対〇〇のことで悩んでるでしょ」と決めつけて聞いてしまう',
+    '距離感なんて気にせず「大丈夫！？どうしたの！？」とグイグイ聞く',
+    '内心心配だけど「そう？元気そうだけど」と当たり障りなく流す',
+    '「心配してるよ」と言いつつ、結局連絡するのを忘れる'
+  ]},
+  { q:'グループLINEで自分の話題がスルーされた時、正直な気持ちは？', opts:[
+    '「気づいてよ…」とちょっと拗ねる（言葉には出さない）',
+    '「みんな私のこと興味ないんだ」と結論づける',
+    '気にせずもう一度、前より熱量高めに話しかける',
+    '傷ついても「別に気にしてないよ〜」と装う',
+    '「気にしてないよ」と言いつつ後で誰かに愚痴る'
+  ]},
+  { q:'約束していた予定を相手にドタキャンされた。本音は？',opts:[
+    '「察してくれてもいいのに」と言わずモヤモヤを溜める',
+    '「どうせ他の予定が入ったんでしょ」と勝手に推測する',
+    '理由も聞かずすぐ「じゃあいつなら空いてる！？」と詰める',
+    '「全然大丈夫だよ〜」と本当はちょっとガッカリしてるのに笑って流す',
+    '「気にしてないよ」と返しつつ、その後の誘いをやんわり避ける'
+  ]},
+  { q:'知り合って間もない人と急速に仲良くなった。距離感は？',opts:[
+    'もっと踏み込んでほしいのに、自分からは言い出せない',
+    '「もうこの人とは親友だ」と勝手に距離を決めつける',
+    '初日から連絡先を交換してタメ口で話しかけてしまう',
+    '本当はもっと話したいのに、遠慮して一歩引いてしまう',
+    '「また連絡するね」と言うだけ言って結局連絡しない'
+  ]},
+  { q:'恋人・気になる人からの返信が急に遅くなった。あなたは？',opts:[
+    '不安だけど「大丈夫か聞くのは重いかな」と我慢する',
+    '「絶対冷められた」と一人で結論を出して落ち込む',
+    '我慢できずに立て続けにメッセージを送ってしまう',
+    '本当は聞きたいのに「忙しいんだろうな」と自分を納得させる',
+    '「気にしてないよ」と送るが、実は既読をずっとチェックしている'
+  ]},
+  { q:'頼まれごとを断りたい時、実際どうする？',opts:[
+    '嫌な顔だけして、口では引き受けてしまう',
+    '「どうせ断ったら気まずくなる」と思い込み断れない',
+    'ノリで「いいよ！」と即答した後に後悔する',
+    '本音では断りたいのに「全然いいよ」と笑顔で受ける',
+    '「今度は無理」と言ったのに結局また引き受けてしまう'
+  ]},
+  { q:'友達に注意したいことがある時、どう伝える？',opts:[
+    '直接言わずに、態度でそれとなく分からせようとする',
+    '「どうせ言っても直らない」と最初から諦める',
+    '思ったことをストレートに、加減なしで伝えてしまう',
+    '結局言えずに飲み込んで、モヤモヤを抱え続ける',
+    '「今度ちゃんと話そう」と言いながら先延ばしにする'
+  ]},
+  { q:'相手の話し方や態度が少し感じ悪いと思った瞬間、心の中は？',opts:[
+    '「察してほしいから何も言わない」と黙る',
+    '「この人はこういう人なんだ」と一瞬でレッテルを貼る',
+    '思ったことをその場ですぐ口に出してしまう',
+    '「気のせいかな」と自分の感覚を疑って流す',
+    '不満そうな顔をしつつ「別に何とも思ってない」と言う'
+  ]},
+  { q:'久しぶりに会う友達との再会。距離感の取り方は？',opts:[
+    'ブランクを気にして自分からは連絡しづらい',
+    '「もう疎遠になったな」と勝手に関係を終わらせがち',
+    '会った瞬間から昔と同じテンションで一気に距離を詰める',
+    '本当は嬉しいのに素っ気ない態度をとってしまう',
+    '「また会おうね」と言った直後から連絡を後回しにする'
+  ]},
+  { q:'自分の気持ちを一言で表すなら、どれが一番近い？',opts:[
+    '言わなくても分かってほしい、察してほしい',
+    '物事を早く白黒はっきりさせたい',
+    '距離感より勢いと気持ちで動きたい',
+    '場の空気を壊さないことを一番大事にしたい',
+    'その場のノリと勢いを大事にしたい'
+  ]}
+];
+
+let quizAnswers = new Array(QUESTIONS.length).fill(null);
+let quizIndex = 0;
+
+function startQuiz(){
+  quizAnswers = new Array(QUESTIONS.length).fill(null);
+  quizIndex = 0;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion(){
+  const total = QUESTIONS.length;
+  const q = QUESTIONS[quizIndex];
+  document.getElementById('quizQNum').textContent = 'Question ' + (quizIndex+1);
+  document.getElementById('quizQText').textContent = q.q;
+  document.getElementById('quizProgressText').textContent = 'Q' + (quizIndex+1) + ' / ' + total;
+  document.getElementById('quizProgressFill').style.width = Math.round(((quizIndex)/total)*100 + (100/total)*0.15) + '%';
+  document.getElementById('quizPrevBtn').style.visibility = quizIndex===0 ? 'hidden' : 'visible';
+
+  const wrap = document.getElementById('quizOptions');
+  wrap.innerHTML = '';
+  q.opts.forEach((optText, idx)=>{
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.textContent = optText;
+    if(quizAnswers[quizIndex] === idx) btn.classList.add('selected');
+    btn.onclick = ()=> selectAnswer(idx);
+    wrap.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx){
+  quizAnswers[quizIndex] = idx;
+  document.querySelectorAll('.quiz-option').forEach((el,i)=>el.classList.toggle('selected', i===idx));
+  setTimeout(()=>{
+    if(quizIndex < QUESTIONS.length - 1){
+      quizIndex++;
+      renderQuizQuestion();
+    } else {
+      document.getElementById('quizProgressFill').style.width = '100%';
+      setTimeout(showQuizResult, 350);
+    }
+  }, 260);
+}
+
+function quizPrev(){
+  if(quizIndex > 0){ quizIndex--; renderQuizQuestion(); }
+}
+
+function showQuizResult(){
+  const scores = [0,0,0,0,0];
+  quizAnswers.forEach(a=>{ if(a !== null) scores[a]++; });
+  let maxIdx = 0;
+  scores.forEach((s,i)=>{ if(s > scores[maxIdx]) maxIdx = i; });
+  const type = TYPES[maxIdx];
+
+  document.getElementById('resultHero').style.background = `linear-gradient(150deg, ${type.color1}, ${type.color2})`;
+  document.getElementById('resultEmoji').textContent = type.emoji;
+  document.getElementById('resultName').textContent = type.name;
+  document.getElementById('resultCatch').textContent = type.catch;
+  document.getElementById('resultDesc').textContent = type.desc;
+
+  document.getElementById('resultAlarms').innerHTML = type.alarms.map(a=>`<li>${a}</li>`).join('');
+  document.getElementById('resultTags').innerHTML = type.tags.map(t=>`<span class="chip">${t}</span>`).join('');
+
+  const total = QUESTIONS.length;
+  const barsWrap = document.getElementById('resultBars');
+  barsWrap.innerHTML = TYPES.map((t,i)=>{
+    const pct = Math.round((scores[i]/total)*100);
+    return `<div class="bar-row">
+      <div class="bar-label">${t.name}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%; background:${t.bar};" data-w="${pct}"></div></div>
+      <div class="bar-val">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  const goodType = TYPES.find(t=>t.name === type.matchGood);
+  const badType = TYPES.find(t=>t.name === type.matchBad);
+  document.getElementById('resultMatchGood').textContent = (goodType?goodType.emoji+' ':'') + type.matchGood;
+  document.getElementById('resultMatchBad').textContent = (badType?badType.emoji+' ':'') + type.matchBad;
+
+  goTo('result');
+  setTimeout(()=>{
+    document.querySelectorAll('#resultBars .bar-fill').forEach(el=>{
+      el.style.width = el.dataset.w + '%';
+    });
+  }, 120);
+
+  showQuizResult._lastType = type;
+}
+
+async function shareResult(){
+  const type = showQuizResult._lastType || TYPES[0];
+  const text = `【Sassy診断】私の人間関係タイプは「${type.name}」でした ${type.emoji}\n${type.catch}\n察するより、翻訳しよう。#Sassy診断`;
+  if(navigator.share){
+    try{ await navigator.share({ title:'Sassyタイプ診断', text }); return; }catch(e){ /* キャンセル等は無視 */ }
+  }
+  try{
+    await navigator.clipboard.writeText(text);
+    showToast('シェア文をコピーしました📋');
+  }catch(e){
+    showToast('コピーできませんでした');
+  }
+}
+
+/* =========================================================
+   2. 言いにくいこと翻訳
+========================================================= */
+const EXAMPLE_INPUTS = [
+  'あの言い方ムカつくんだけど',
+  '何回も同じこと言わせないでほしい',
+  '既読無視やめてほしい',
+  'もうちょっと連絡ちょうだいよ',
+  'その態度感じ悪いんだけど',
+  '遅刻多すぎてイライラする'
+];
+
+const CANNED_TRANSLATIONS = {
+  'あの言い方ムカつくんだけど': {
+    soft:'さっきの言い方、ちょっとだけ気になったから聞いてもいい？',
+    normal:'さっきの言い方、ちょっと引っかかっちゃって。どういう意味だったのか聞いてもいいかな？',
+    direct:'さっきの言い方、正直ちょっとキツく感じたよ。次から気をつけてもらえると助かる。'
+  },
+  '何回も同じこと言わせないでほしい': {
+    soft:'これ何度か伝えてるところだから、一緒に覚え方考えてもいいかな？',
+    normal:'何度か同じことをお願いしてる気がしていて…次から気をつけてもらえたら嬉しいな。',
+    direct:'これ前にも伝えたはずなんだけど、次からは気をつけてほしいな。'
+  },
+  '既読無視やめてほしい': {
+    soft:'既読になってて、もし忙しかったら大丈夫なんだけど、一言もらえると安心するな。',
+    normal:'既読のあと連絡がないと、ちょっと不安になっちゃうから、短くでも返事もらえると嬉しいな。',
+    direct:'既読スルーが続くとちょっと寂しいから、一言でも返してもらえると助かる。'
+  },
+  'もうちょっと連絡ちょうだいよ': {
+    soft:'もしよかったらでいいんだけど、たまに近況教えてもらえると嬉しいな。',
+    normal:'最近連絡少なめだったから、また前みたいにやり取りできると嬉しいな。',
+    direct:'正直、もう少し連絡くれると嬉しいんだけどどうかな？'
+  },
+  'その態度感じ悪いんだけど': {
+    soft:'今のって、もしかしてちょっと不機嫌だったりする？もしそうならごめんね。',
+    normal:'今の態度、ちょっと気になっちゃって。何かあった？',
+    direct:'今の態度、正直ちょっと気になったよ。何かあったなら聞かせてほしい。'
+  },
+  '遅刻多すぎてイライラする': {
+    soft:'時間のこと、もしよかったら今度少しだけ相談させてもらえると嬉しいな。',
+    normal:'最近時間に間に合わないことが続いてて、次から気をつけてもらえると助かるな。',
+    direct:'遅刻が続いてて正直ちょっと困ってる。次からは時間守ってもらえると嬉しい。'
+  }
+};
+
+const WORD_MAP = [
+  [/ムカつく|むかつく/g, '気になる'],
+  [/イライラする|イライラ/g, 'ちょっとモヤモヤする'],
+  [/最悪/g, 'ちょっと残念'],
+  [/うざい|ウザい/g, 'ちょっとしんどい'],
+  [/意味わかんない|意味不明/g, 'ちょっとよく分からなくて'],
+  [/信じられない/g, 'ちょっとびっくりした'],
+  [/大嫌い|嫌い/g, 'ちょっと苦手'],
+  [/ふざけんな|ふざけるな/g, 'それはちょっと困るな'],
+  [/最低/g, 'ちょっとどうかなと思う'],
+  [/やめてほしい|やめて/g, 'できればやめてもらえたら嬉しい'],
+  [/なんで|何で/g, 'もしよかったら理由を教えてほしいんだけど'],
+  [/だる|だるい/g, 'ちょっと気が重い']
+];
+
+const SOFT_PREFIX = ['ちょっとだけ気になったんだけど、', 'これ言うか迷ったんだけど、', '嫌な感じだったらごめんね、'];
+
+function mildText(raw){
+  let t = raw.trim();
+  WORD_MAP.forEach(([re, rep])=>{ t = t.replace(re, rep); });
+  t = t.replace(/[。！？!?]+$/g, '').replace(/だけど$|んだけど$/,'');
+  return t;
+}
+
+function buildTranslation(raw){
+  const key = raw.trim();
+  if(CANNED_TRANSLATIONS[key]) return CANNED_TRANSLATIONS[key];
+  const core = mildText(raw);
+  const prefix = SOFT_PREFIX[core.length % SOFT_PREFIX.length];
+  return {
+    soft: `${prefix}${core}って感じちゃって…もしよかったら聞かせてもらえると嬉しいな。`,
+    normal: `${core}かなって思って。もしよければ理由を聞いてもいい？`,
+    direct: `正直、${core}って感じたよ。どう思うか聞かせてほしいな。`
+  };
+}
+
+let currentTranslation = null;
+let currentTone = 'soft';
+
+function renderExampleChips(){
+  const wrap = document.getElementById('exampleChips');
+  wrap.innerHTML = EXAMPLE_INPUTS.map(ex=>`<button class="example-chip" onclick="useExample(this)">${ex}</button>`).join('');
+}
+function useExample(btn){
+  document.getElementById('userInput').value = btn.textContent;
+  onInputChange();
+}
+
+function onInputChange(){
+  const val = document.getElementById('userInput').value;
+  document.getElementById('charCount').textContent = val.length;
+  document.getElementById('translateBtn').disabled = val.trim().length === 0;
+}
+
+function runTranslate(){
+  const val = document.getElementById('userInput').value;
+  if(!val.trim()) return;
+  document.getElementById('translateResult').classList.remove('show');
+  document.getElementById('loadingWrap').classList.add('show');
+  document.getElementById('translateBtn').disabled = true;
+
+  setTimeout(()=>{
+    currentTranslation = buildTranslation(val);
+    currentTone = 'soft';
+    document.querySelectorAll('.tone-tab').forEach(t=>t.classList.toggle('active', t.dataset.tone==='soft'));
+    document.getElementById('outText').textContent = currentTranslation.soft;
+    document.getElementById('loadingWrap').classList.remove('show');
+    document.getElementById('translateResult').classList.add('show');
+    document.getElementById('translateBtn').disabled = false;
+  }, 750);
+}
+
+function switchTone(tone){
+  if(!currentTranslation) return;
+  currentTone = tone;
+  document.querySelectorAll('.tone-tab').forEach(t=>t.classList.toggle('active', t.dataset.tone===tone));
+  document.getElementById('outText').textContent = currentTranslation[tone];
+}
+
+async function copyOutput(){
+  const text = document.getElementById('outText').textContent;
+  try{
+    await navigator.clipboard.writeText(text);
+    showToast('コピーしました📋');
+  }catch(e){
+    showToast('コピーできませんでした');
+  }
+}
+
+function resetTranslate(){
+  document.getElementById('userInput').value = '';
+  onInputChange();
+  document.getElementById('translateResult').classList.remove('show');
+  document.getElementById('userInput').focus();
+}
+
+/* =========================================================
+   3. 距離感ナビ
+========================================================= */
+const RELATIONS = [
+  { id:'shiriai', label:'知り合い', emoji:'🙂', level:12,
+    tip:'まずは無難な話題で信頼を積み立てていく時期。プライベートな話は相手のペースに合わせて。',
+    ok:['天気・趣味・仕事や学校などの一般的な話題','SNSで繋がる・軽い雑談','共通の知り合いの話（悪口はNG）'],
+    warn:['恋愛・結婚など踏み込んだ話','お金や収入の話','家族関係の込み入った事情']
+  },
+  { id:'tomodachi', label:'友達', emoji:'😊', level:38,
+    tip:'ある程度の自己開示はOK。ただし深いコンプレックスや過去のトラウマはまだ様子見。',
+    ok:['恋バナの軽い話題（好きなタイプなど）','将来の夢や仕事の悩み（浅め）','週末の予定・遊びの誘い'],
+    warn:['具体的な収入・貯金額','過去の重い失恋・トラウマ話','家族の込み入った問題']
+  },
+  { id:'shinyu', label:'親友', emoji:'🤝', level:78,
+    tip:'ここまで来たら本音でぶつかってOK。ただし相手の"地雷"には引き続き配慮を。',
+    ok:['恋愛の具体的な悩み相談','家族関係やコンプレックスの話','お金の相談（借りる・貸す以外）','言いにくい指摘・本音の意見交換'],
+    warn:['お金の貸し借りの依頼','相手の恋人・パートナーへの直接的な意見','過去に触れられたくないと言われた話題']
+  },
+  { id:'koibitomiman', label:'恋人未満', emoji:'💓', level:58,
+    tip:'お互いの気持ちを探り合う繊細な時期。踏み込みすぎると一気に距離が離れることも。',
+    ok:['休日の過ごし方・好きなものの話','さりげない好意のアピール','将来的に会いたい旨をやわらかく伝える'],
+    warn:['「付き合ってるの？」と関係を急に確定させる質問','過去の恋愛遍歴を根掘り葉掘り聞く','頻繁すぎる連絡や既読チェックの指摘']
+  },
+  { id:'koibito', label:'恋人', emoji:'❤️', level:92,
+    tip:'基本的には何でも話せる関係。それでも「言うタイミング」への配慮は忘れずに。',
+    ok:['将来の話・結婚観','お金の使い方や価値観のすり合わせ','嫌だったことを率直に伝える'],
+    warn:['過去の恋人との比較','家族への不満をいきなりぶつける','相手の友人関係への過度な干渉']
+  },
+  { id:'shokuba', label:'職場の人', emoji:'💼', level:30,
+    tip:'仕事の関係性がベース。プライベートな話は相手が自分から話すまで待つのが無難。',
+    ok:['業務に関する相談・雑談','ランチや休憩中の軽い趣味の話','体調を気遣う一言'],
+    warn:['給料・評価など待遇に関する詮索','恋愛・結婚の予定を聞く','家庭の事情への深入り']
+  }
+];
+
+let activeRelationId = null;
+
+function renderRelationGrid(){
+  const wrap = document.getElementById('relationGrid');
+  wrap.innerHTML = RELATIONS.map(r=>`
+    <button class="relation-btn" id="rel-${r.id}" onclick="selectRelation('${r.id}')">
+      <span class="remoji">${r.emoji}</span>
+      <span class="rlabel">${r.label}</span>
+    </button>
+  `).join('');
+}
+
+function selectRelation(id){
+  activeRelationId = id;
+  document.querySelectorAll('.relation-btn').forEach(b=>b.classList.toggle('active', b.id === 'rel-'+id));
+  const r = RELATIONS.find(x=>x.id===id);
+  renderNaviContent(r);
+}
+
+function renderNaviContent(r){
+  const wrap = document.getElementById('naviContent');
+  wrap.innerHTML = `
+    <div class="gauge-wrap">
+      <div class="gauge-title">📏 ${r.label}との距離感メーター</div>
+      <div class="gauge-track"><div class="gauge-marker" id="gaugeMarker" style="left:0%;"></div></div>
+      <div class="gauge-labels"><span>知り合い</span><span>親友・恋人レベル</span></div>
+      <div class="navi-tip">💡 ${r.tip}</div>
+    </div>
+    <div class="navi-lists">
+      <div class="navi-list-card ok">
+        <div class="nl-head"><span class="dot2"></span><span>◎ 聞いてOKなこと</span></div>
+        <ul>${r.ok.map(x=>`<li>${x}</li>`).join('')}</ul>
+      </div>
+      <div class="navi-list-card warn">
+        <div class="nl-head"><span class="dot2"></span><span>△ まだ聞かない方がいいこと</span></div>
+        <ul>${r.warn.map(x=>`<li>${x}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `;
+  setTimeout(()=>{
+    const m = document.getElementById('gaugeMarker');
+    if(m) m.style.left = r.level + '%';
+  }, 60);
+}
+
+/* =========================================================
+   4. モヤモヤ日記（H3仮説：MVP機能）
+========================================================= */
+const DIARY_RELATIONS = [
+  { id:'boss', label:'上司', emoji:'💼' },
+  { id:'colleague', label:'同僚', emoji:'👥' },
+  { id:'junior', label:'後輩・部下', emoji:'🌱' },
+  { id:'client', label:'取引先・顧客', emoji:'🤝' },
+  { id:'family', label:'家族', emoji:'🏠' },
+  { id:'friend', label:'友人', emoji:'😊' },
+  { id:'other', label:'その他', emoji:'✨' }
+];
+const DIARY_REL_COLORS = ['#E8A6AB','#DDB865','#B9A6E0','#97BE8E','#93BBD0','#E8927C','#C9B79C'];
+
+const DIARY_CATEGORIES = [
+  { id:'evaluation', label:'評価・指導への不満', emoji:'📋', advice:'1on1や面談など、事実ベースで伝えられるタイミングを見つけてみましょう。' },
+  { id:'workload', label:'業務の押し付け', emoji:'📦', advice:'「ここまでは対応できる」と業務の範囲を線引きして伝えてみましょう。' },
+  { id:'harassment', label:'ハラスメント気味', emoji:'⚠️', advice:'一人で抱え込まず、信頼できる人や社内窓口への相談も検討してみてください。' },
+  { id:'emotional', label:'感情労働・板挟み', emoji:'😮‍💨', advice:'全部を背負わなくて大丈夫。まずは信頼できる人に本音をこぼしてみませんか。' },
+  { id:'other', label:'その他のモヤモヤ', emoji:'💭', advice:'小さなことでも書き出すと、自分の気持ちの傾向が見えてきます。' }
+];
+
+const DIARY_KEY = 'sassy_diary_entries_v1';
+
+function loadDiaryEntries(){
+  try{ return JSON.parse(localStorage.getItem(DIARY_KEY)) || []; }catch(e){ return []; }
+}
+function saveDiaryEntries(entries){
+  try{ localStorage.setItem(DIARY_KEY, JSON.stringify(entries)); }catch(e){ /* storage unavailable */ }
+}
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+function findDiaryRelation(id){ return DIARY_RELATIONS.find(r=>r.id===id) || DIARY_RELATIONS[DIARY_RELATIONS.length-1]; }
+function findDiaryCategory(id){ return DIARY_CATEGORIES.find(c=>c.id===id) || DIARY_CATEGORIES[DIARY_CATEGORIES.length-1]; }
+function formatDiaryDate(iso){
+  const d = new Date(iso);
+  return (d.getMonth()+1) + '/' + d.getDate();
+}
+
+let diaryFormRelation = DIARY_RELATIONS[0].id;
+let diaryFormCategory = DIARY_CATEGORIES[0].id;
+let diaryFormIntensity = 3;
+let diaryFormSaid = false;
+let diaryPrefill = null;
+let activeDiaryDetailId = null;
+
+function openDiaryForm(){
+  diaryFormRelation = DIARY_RELATIONS[0].id;
+  diaryFormCategory = DIARY_CATEGORIES[0].id;
+  diaryFormIntensity = 3;
+  diaryFormSaid = false;
+
+  document.getElementById('diarySituation').value = '';
+  document.getElementById('diaryWanted').value = '';
+
+  if(diaryPrefill){
+    if(diaryPrefill.wanted) document.getElementById('diaryWanted').value = diaryPrefill.wanted;
+    if(diaryPrefill.situation) document.getElementById('diarySituation').value = diaryPrefill.situation;
+    diaryPrefill = null;
+  }
+
+  renderDiaryRelationGrid();
+  renderDiaryCategoryGrid();
+  renderIntensityRow();
+  setSaid(false);
+
+  goTo('diary-form');
+}
+
+function renderDiaryRelationGrid(){
+  const wrap = document.getElementById('diaryRelationGrid');
+  wrap.innerHTML = DIARY_RELATIONS.map(r=>`
+    <button type="button" class="choice-btn${diaryFormRelation===r.id?' active':''}" onclick="selectDiaryRelation('${r.id}')">
+      <span class="cemoji">${r.emoji}</span><span class="clabel">${r.label}</span>
+    </button>`).join('');
+}
+function selectDiaryRelation(id){ diaryFormRelation = id; renderDiaryRelationGrid(); }
+
+function renderDiaryCategoryGrid(){
+  const wrap = document.getElementById('diaryCategoryGrid');
+  wrap.innerHTML = DIARY_CATEGORIES.map(c=>`
+    <button type="button" class="choice-btn${diaryFormCategory===c.id?' active':''}" onclick="selectDiaryCategory('${c.id}')">
+      <span class="cemoji">${c.emoji}</span><span class="clabel">${c.label}</span>
+    </button>`).join('');
+}
+function selectDiaryCategory(id){ diaryFormCategory = id; renderDiaryCategoryGrid(); }
+
+function renderIntensityRow(){
+  const wrap = document.getElementById('intensityRow');
+  wrap.innerHTML = [1,2,3,4,5].map(n=>`<button type="button" class="intensity-btn${n<=diaryFormIntensity?' active':''}" onclick="setIntensity(${n})">☁️</button>`).join('');
+}
+function setIntensity(n){ diaryFormIntensity = n; renderIntensityRow(); }
+
+function setSaid(val){
+  diaryFormSaid = val;
+  document.querySelectorAll('#saidToggle .tone-tab').forEach(b=>{
+    b.classList.toggle('active', (b.dataset.said === '1') === val);
+  });
+}
+
+function saveDiaryEntry(){
+  const situation = document.getElementById('diarySituation').value.trim();
+  if(!situation){
+    showToast('「何があった？」を入力してね');
+    return;
+  }
+  const entries = loadDiaryEntries();
+  entries.unshift({
+    id: Date.now(),
+    date: new Date().toISOString(),
+    relation: diaryFormRelation,
+    category: diaryFormCategory,
+    situation: situation,
+    wanted: document.getElementById('diaryWanted').value.trim(),
+    intensity: diaryFormIntensity,
+    said: diaryFormSaid
+  });
+  saveDiaryEntries(entries);
+  showToast('記録しました🌥️');
+  goTo('diary');
+}
+
+function sendToDiaryFromTranslate(){
+  if(!currentTranslation) return;
+  const rawInput = document.getElementById('userInput').value.trim();
+  diaryPrefill = { wanted: rawInput, situation:'' };
+  showToast('本音を日記フォームに引き継ぎました📔');
+  openDiaryForm();
+}
+
+function buildDiaryInsightHtml(entries){
+  if(entries.length === 0){
+    return `
+      <div class="insight-card">
+        <div class="ins-label">💡 モヤモヤ日記とは</div>
+        <div class="ins-text">言えなかったことを記録していくと、「誰に」「どんな時」モヤモヤしやすいかパターンが見えてきます。まずは今日の出来事をひとつ記録してみましょう。</div>
+      </div>`;
+  }
+
+  const relCounts = {};
+  entries.forEach(e=>{ relCounts[e.relation] = (relCounts[e.relation]||0) + 1; });
+  let topRelId = entries[0].relation, topRelCount = 0;
+  Object.keys(relCounts).forEach(id=>{ if(relCounts[id] > topRelCount){ topRelCount = relCounts[id]; topRelId = id; } });
+
+  const catCounts = {};
+  entries.forEach(e=>{ catCounts[e.category] = (catCounts[e.category]||0) + 1; });
+  let topCatId = entries[0].category, topCatCount = 0;
+  Object.keys(catCounts).forEach(id=>{ if(catCounts[id] > topCatCount){ topCatCount = catCounts[id]; topCatId = id; } });
+
+  const total = entries.length;
+  const saidRate = entries.filter(e=>e.said).length / total;
+  const topRel = findDiaryRelation(topRelId);
+  const topCat = findDiaryCategory(topCatId);
+
+  let text, showTranslateCta = false;
+  if(topRelCount >= 3){
+    text = `${topRel.emoji} ${topRel.label}との「${topCat.label}」が${topRelCount}件たまっています。${topCat.advice}`;
+  } else if(total >= 3 && saidRate < 0.4){
+    text = '本音を飲み込んでしまうことが多いようです。まずは「言いにくいこと翻訳」で伝え方を練習してから、話してみるのはどうでしょう？';
+    showTranslateCta = true;
+  } else {
+    text = `${topRel.emoji} ${topRel.label}との「${topCat.label}」を記録しました。書き出すことで、自分の気持ちのパターンが少しずつ見えてきます。`;
+  }
+
+  return `
+    <div class="insight-card">
+      <div class="ins-label">💡 今のあなたの傾向</div>
+      <div class="ins-text">${text}</div>
+      ${showTranslateCta ? `<button class="btn btn-primary btn-block btn-sm" onclick="goTo('translate')">🌐 翻訳機能を使ってみる</button>` : ''}
+    </div>`;
+}
+
+function buildDiaryStatsHtml(entries){
+  const total = entries.length;
+  const saidCount = entries.filter(e=>e.said).length;
+  const saidRate = total ? Math.round((saidCount/total)*100) : 0;
+  const weekAgo = Date.now() - 7*24*60*60*1000;
+  const weekCount = entries.filter(e=> new Date(e.date).getTime() >= weekAgo).length;
+  return `
+    <div class="stat-row">
+      <div class="stat-box"><div class="sval">${total}</div><div class="slabel">総記録数</div></div>
+      <div class="stat-box"><div class="sval">${saidRate}%</div><div class="slabel">言えた率</div></div>
+      <div class="stat-box"><div class="sval">${weekCount}</div><div class="slabel">今週の件数</div></div>
+    </div>`;
+}
+
+function buildDiaryChartHtml(entries){
+  if(entries.length === 0) return '';
+  const counts = {};
+  entries.forEach(e=>{ counts[e.relation] = (counts[e.relation]||0) + 1; });
+  const rows = DIARY_RELATIONS
+    .map((r,i)=>({ r, i, n: counts[r.id] || 0 }))
+    .filter(x=>x.n>0)
+    .sort((a,b)=>b.n-a.n);
+  if(rows.length === 0) return '';
+  const max = rows[0].n;
+  return `
+    <div class="result-block">
+      <h4>📊 相手別モヤモヤの傾向</h4>
+      <div class="list-card"><div class="bar-chart">
+        ${rows.map(x=>{
+          const pct = Math.round((x.n/max)*100);
+          return `<div class="bar-row">
+            <div class="bar-label">${x.r.emoji} ${x.r.label}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:0%; background:${DIARY_REL_COLORS[x.i]};" data-w="${pct}"></div></div>
+            <div class="bar-val">${x.n}件</div>
+          </div>`;
+        }).join('')}
+      </div></div>
+    </div>`;
+}
+
+function buildDiaryCardHtml(e){
+  const rel = findDiaryRelation(e.relation);
+  const cat = findDiaryCategory(e.category);
+  return `
+    <div class="diary-entry-card" onclick="openDiaryDetail(${e.id})">
+      <div class="de-top">
+        <div class="de-tag">${rel.emoji} ${rel.label} ・ ${cat.emoji} ${cat.label}</div>
+        <div class="de-date">${formatDiaryDate(e.date)}</div>
+      </div>
+      <div class="de-text">${escapeHtml(e.situation)}</div>
+      <div class="de-bottom">
+        <span class="de-badge ${e.said?'said':'unsaid'}">${e.said?'言えた':'言えなかった'}</span>
+        <span class="de-badge mood">${'☁️'.repeat(e.intensity)}</span>
+      </div>
+    </div>`;
+}
+
+function renderDiaryScreen(){
+  const entries = loadDiaryEntries();
+
+  document.getElementById('diaryInsight').innerHTML = buildDiaryInsightHtml(entries);
+  document.getElementById('diaryStats').innerHTML = buildDiaryStatsHtml(entries);
+  document.getElementById('diaryChartWrap').innerHTML = buildDiaryChartHtml(entries);
+
+  const listWrap = document.getElementById('diaryList');
+  if(entries.length === 0){
+    listWrap.innerHTML = `
+      <div class="navi-placeholder">
+        <span class="ph-emoji">📔</span>
+        まだ記録がありません。右下の＋ボタンから、今日のモヤモヤを記録してみましょう。
+      </div>`;
+  } else {
+    listWrap.innerHTML = entries.map(e=>buildDiaryCardHtml(e)).join('');
+  }
+
+  setTimeout(()=>{
+    document.querySelectorAll('#diaryChartWrap .bar-fill').forEach(el=>{ el.style.width = el.dataset.w + '%'; });
+  }, 80);
+}
+
+function openDiaryDetail(id){
+  activeDiaryDetailId = id;
+  const e = loadDiaryEntries().find(x=>x.id===id);
+  if(!e) return;
+  const rel = findDiaryRelation(e.relation);
+  const cat = findDiaryCategory(e.category);
+  document.getElementById('diaryDetailTitle').textContent = `${rel.emoji} ${rel.label}とのモヤモヤ`;
+  document.getElementById('diaryDetailBody').innerHTML = `
+    <div class="result-block">
+      <div class="list-card">
+        <div class="chip-row" style="margin-bottom:16px;">
+          <span class="chip">${rel.emoji} ${rel.label}</span>
+          <span class="chip">${cat.emoji} ${cat.label}</span>
+          <span class="chip">${formatDiaryDate(e.date)}</span>
+          <span class="chip">${e.said ? '言えた' : '言えなかった'}</span>
+          <span class="chip">もやもや度 ${'☁️'.repeat(e.intensity)}</span>
+        </div>
+        <h4 style="margin:0 0 8px; font-size:13px; font-weight:800; color:var(--ink-soft);">😮‍💨 何があった？</h4>
+        <p style="margin:0 0 16px; font-size:13.5px; line-height:1.7;">${escapeHtml(e.situation)}</p>
+        ${e.wanted ? `<h4 style="margin:0 0 8px; font-size:13px; font-weight:800; color:var(--ink-soft);">💬 本当はなんて言いたかった？</h4><p style="margin:0; font-size:13.5px; line-height:1.7;">${escapeHtml(e.wanted)}</p>` : ''}
+      </div>
+    </div>`;
+  goTo('diary-detail');
+}
+
+function deleteDiaryEntry(){
+  if(activeDiaryDetailId == null) return;
+  if(!confirm('この記録を削除しますか？')) return;
+  const entries = loadDiaryEntries().filter(e=>e.id !== activeDiaryDetailId);
+  saveDiaryEntries(entries);
+  activeDiaryDetailId = null;
+  showToast('削除しました');
+  goTo('diary');
+}
+
+/* =========================================================
+   INIT
+========================================================= */
+renderExampleChips();
+renderRelationGrid();
+onInputChange();
+</script>
+</body>
+</html>
